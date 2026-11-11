@@ -1,9 +1,4 @@
-"""TSPLIB loading, validation, TSPLIB-rounded distances and tour utilities.
 
-Tours are stored as NumPy arrays of 0-based city indices. City id 1 in the
-file is index 0, and it is always the first entry of a tour. When a route
-is displayed as a closed loop, append tour[0] at the end for display only.
-"""
 from pathlib import Path
 
 import numpy as np

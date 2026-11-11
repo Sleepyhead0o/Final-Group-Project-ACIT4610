@@ -1,4 +1,4 @@
-"""Benchmark functions (Surjanovic & Bingham, SFU). All minimise to 0."""
+
 import numpy as np
 
 

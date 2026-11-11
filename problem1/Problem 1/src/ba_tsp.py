@@ -1,19 +1,5 @@
-cat > src/ba_tsp.py << 'EOF'
-"""Bees Algorithm for the symmetric TSP (Part A).
 
-Same loop as ba_continuous.py; only the representation and the neighbour
-move differ.
-  - A solution is a permutation of 0..n-1 (0-based city indices) with city 0
-    (TSPLIB city 1) fixed in position 0.
-  - move="swap":    exchange the cities at two random positions (1..n-1).
-  - move="reverse": reverse the segment between two random positions (1..n-1).
-  Each recruited neighbour is created by ONE random move. Both moves keep
-  the permutation valid and never touch position 0.
-Every objective call (initial population, neighbours, scouts, including
-rejected ones) counts against the budget; the run stops at the budget.
-"""
 import time
-
 import numpy as np
 
 from ba_continuous import BudgetExhausted, Evaluator
@@ -128,4 +114,5 @@ if __name__ == "__main__":
             print(f"{name:9s} {mv:8s} initial={r['initial_best']:>7d}  "
                   f"final={r['best_f']:>7d}  gap={gap:6.2f}%  "
                   f"evals={r['evals']}  time={r['runtime']:.2f}s")
-EOF
+
+                  

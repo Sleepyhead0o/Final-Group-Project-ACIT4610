@@ -1,4 +1,4 @@
-"""Sanity checks. Run from the project root:  python src/tests.py"""
+
 import sys
 from pathlib import Path
 
