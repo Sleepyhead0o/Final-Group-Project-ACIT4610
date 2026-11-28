@@ -30,6 +30,12 @@ def save_table(df, display, path_stem):
     print(f"\n{path_stem.name}\n" + to_markdown(display))
 
 
+def last_improvement(h):
+    """1-based evaluation count at which the final best-so-far value was first reached."""
+    d = np.flatnonzero(np.diff(h) < 0)
+    return int(d[-1] + 2) if d.size else 1
+
+
 def histories_matrix(hist, prefix):
     keys = sorted(k for k in hist.files if k.startswith(prefix))
     return np.vstack([hist[k] for k in keys]), keys
@@ -60,6 +66,22 @@ def main():
     a_disp["mean_gap_pct"] = a_disp["mean_gap_pct"].map("{:.2f}".format)
     a_disp["mean_runtime_s"] = a_disp["mean_runtime_s"].map("{:.3f}".format)
     save_table(a, a_disp, tables / "tsp_summary")
+
+    # improvement from the initial population and when the last improvement happened
+    tsp["last_improve"] = [last_improvement(th[f"{r.instance}__{r.move}__{r.seed}"])
+                           for r in tsp.itertuples()]
+    ai = tsp.groupby(["instance", "move"], sort=False).agg(
+        mean_initial=("initial_best", "mean"), mean_final=("final_length", "mean"),
+        mean_last_improvement_eval=("last_improve", "mean")).reset_index()
+    ai["reduction_pct"] = 100 * (1 - ai["mean_final"] / ai["mean_initial"])
+    ai = ai[["instance", "move", "mean_initial", "mean_final", "reduction_pct",
+             "mean_last_improvement_eval"]]
+    ai_disp = ai.copy()
+    ai_disp["move"] = ai_disp["move"].map(MOVE_LABEL)
+    for c in ("mean_initial", "mean_final", "mean_last_improvement_eval"):
+        ai_disp[c] = ai_disp[c].map("{:.0f}".format)
+    ai_disp["reduction_pct"] = ai_disp["reduction_pct"].map("{:.1f}".format)
+    save_table(ai, ai_disp, tables / "tsp_improvement")
 
     # convergence plots (berlin52, ch150)
     for name in ("berlin52", "ch150"):
@@ -124,19 +146,35 @@ def main():
     b_disp["mean_runtime_s"] = b_disp["mean_runtime_s"].map("{:.3f}".format)
     save_table(b, b_disp, tables / "continuous_summary")
 
+    cont["last_improve"] = [last_improvement(ch[f"{r.function}__{r.dim}__{r.seed}"])
+                            for r in cont.itertuples()]
+    bi = cont.groupby(["function", "dim"], sort=False).agg(
+        mean_initial=("initial_best", "mean"), mean_final=("final_value", "mean"),
+        mean_last_improvement_eval=("last_improve", "mean")).reset_index()
+    bi["reduction_pct"] = 100 * (1 - bi["mean_final"] / bi["mean_initial"])
+    bi = bi[["function", "dim", "mean_initial", "mean_final", "reduction_pct",
+             "mean_last_improvement_eval"]]
+    bi_disp = bi.copy()
+    bi_disp["mean_initial"] = bi_disp["mean_initial"].map("{:.4e}".format)
+    bi_disp["mean_final"] = bi_disp["mean_final"].map("{:.4e}".format)
+    bi_disp["mean_last_improvement_eval"] = bi_disp["mean_last_improvement_eval"].map("{:.0f}".format)
+    bi_disp["reduction_pct"] = bi_disp["reduction_pct"].map("{:.2f}".format)
+    save_table(bi, bi_disp, tables / "continuous_improvement")
+
     # Rastrigin D = 10 convergence (log10 y axis)
     mat, keys = histories_matrix(ch, "rastrigin__10__")
     x = np.arange(1, mat.shape[1] + 1)
     fig, ax = plt.subplots(figsize=(7, 4.5))
-    for row in mat:
-        ax.plot(x, row, color="tab:blue", alpha=0.15, lw=0.8)
+    for i, row in enumerate(mat):
+        ax.plot(x, row, color="tab:blue", alpha=0.15, lw=0.8,
+                label="Individual runs" if i == 0 else None)
     ax.plot(x, mat.mean(axis=0), color="tab:blue", lw=2,
             label=f"Mean best-so-far ({len(keys)} runs)")
     ax.set_yscale("log")
     ax.set_xlabel("Objective evaluations")
     ax.set_ylabel("Best-so-far objective value (log10 scale)")
     ax.set_title("Rastrigin, D = 10: convergence of the Bees Algorithm")
-    ax.legend()
+    ax.legend(loc="upper right")
     ax.grid(alpha=0.3, which="both")
     fig.tight_layout()
     fig.savefig(figs / "convergence_rastrigin_D10.png", dpi=200)
