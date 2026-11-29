@@ -29,7 +29,27 @@ python make_tables_plots.py        # summary tables and figures
 
 ## Run Problem 2
 
+Every command must be executed from the repository root
 
+### Run a single experiment 
+
+python -m problem2.main --case port1_alpha025 --alg one --seed 0 <br/>
+
+python -m problem2.main --case port1_alpha025 --alg plus --seed 0 <br/>
+
+python -m problem2.main --case port1_alpha025 --alg comma --seed 0 <br/>
+
+### Run all experiments 
+
+python -m problem2.main --all 
+
+### Generate the convergence plot
+
+python -m problem2.main --plot
+
+### Run unit tests
+
+python -m unittest discover -s problem2/tests -v 
 
 
 
