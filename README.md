@@ -18,6 +18,15 @@ conda activate acit4610-final-project <br/>
 
 ## Run Problem 1
 
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+python src/tests.py                # checks distances, tours, functions and data files
+python run_tsp.py                  # 120 TSP runs
+python run_continuous.py           # 80 continuous runs
+python make_tables_plots.py        # summary tables and figures
+
 ## Run Problem 2
 
 

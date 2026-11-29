@@ -1,0 +1,36 @@
+{
+  "ba_settings": {
+    "n": 10,
+    "m": 3,
+    "e": 1,
+    "nep": 20,
+    "nsp": 10
+  },
+  "budget": 30000,
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "instances": [
+    "eil51",
+    "berlin52",
+    "st70",
+    "eil76",
+    "kroA100",
+    "ch150"
+  ],
+  "moves": [
+    "swap",
+    "reverse"
+  ],
+  "python": "3.14.4",
+  "numpy": "2.5.4"
+}
